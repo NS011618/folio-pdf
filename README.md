@@ -2,7 +2,7 @@
 
 [Open Folio PDF on Firebase](https://it0108-folio-pdf.web.app/) · [GitHub Pages mirror](https://ns011618.github.io/folio-pdf/)
 
-Folio provides 12 PDF tools that run in your browser. Your documents stay on your device.
+Folio provides 17 PDF tools that run in your browser. Your documents stay on your device.
 
 ## What you can do
 
@@ -10,8 +10,11 @@ Folio provides 12 PDF tools that run in your browser. Your documents stay on you
 | --- | --- |
 | Organize documents | Merge PDFs, split a PDF into individual files, extract, delete or reorder pages |
 | Edit pages | Rotate pages, add page numbers or apply a text watermark |
+| Office and text | Convert DOCX, XLSX or UTF-8 TXT to PDF. Extract selectable PDF text as DOCX or TXT. |
 | Convert files | Combine JPG or PNG images into a PDF, or export PDF pages as JPG or PNG images |
 | Reduce file size | Compress scanned documents with three quality settings |
+
+Office exports reflow content. Complex layouts, charts and headers are omitted. Excel uses stored cell values. PDF text extraction does not perform OCR.
 
 ## Using Folio
 
