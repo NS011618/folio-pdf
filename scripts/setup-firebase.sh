@@ -10,8 +10,12 @@ gcloud services enable iam.googleapis.com iamcredentials.googleapis.com sts.goog
 if ! gcloud iam service-accounts describe "$account" --project="$project" >/dev/null 2>&1; then
   gcloud iam service-accounts create folio-publisher --display-name="Folio Hosting publisher" --project="$project"
 fi
-opts=(--project="$number" --location=global)
-if ! gcloud iam workload-identity-pools describe "$pool" "${opts[@]}" >/dev/null 2>&1; then
+opts=(--project="$project" --location=global)
+if ! pool_info=$(gcloud iam workload-identity-pools describe "$pool" "${opts[@]}" 2>&1); then
+  if [[ "$pool_info" != *NOT_FOUND* ]]; then
+    echo "$pool_info" >&2
+    exit 1
+  fi
   gcloud iam workload-identity-pools create "$pool" "${opts[@]}"
 fi
 opts+=(--workload-identity-pool="$pool")
