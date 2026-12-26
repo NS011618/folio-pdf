@@ -10,19 +10,48 @@ gcloud services enable iam.googleapis.com iamcredentials.googleapis.com sts.goog
 if ! gcloud iam service-accounts describe "$account" --project="$project" >/dev/null 2>&1; then
   gcloud iam service-accounts create folio-publisher --display-name="Folio Hosting publisher" --project="$project"
 fi
-opts=(--project="$project" --location=global)
+opts=(--project="$number" --location=global)
 if ! gcloud iam workload-identity-pools describe "$pool" "${opts[@]}" >/dev/null 2>&1; then
   gcloud iam workload-identity-pools create "$pool" "${opts[@]}"
 fi
 opts+=(--workload-identity-pool="$pool")
 condition="assertion.repository_owner_id == '96785237' && assertion.repository_id == '1512097399' && assertion.ref == 'refs/heads/main' && assertion.workflow_ref == 'NS011618/folio-pdf/.github/workflows/folio-firebase.yml@refs/heads/main'"
-if ! gcloud iam workload-identity-pools providers describe github "${opts[@]}" >/dev/null 2>&1; then
-  gcloud iam workload-identity-pools providers create-oidc github "${opts[@]}" \
+read_provider() {
+  gcloud iam workload-identity-pools providers describe github "${opts[@]}" --format=json
+}
+if ! result=$(read_provider 2>&1); then
+  if [[ "$result" != *NOT_FOUND* ]]; then
+    echo "$result" >&2
+    exit 1
+  fi
+  creation=$(gcloud iam workload-identity-pools providers create-oidc github "${opts[@]}" \
     --issuer-uri=https://token.actions.githubusercontent.com \
     --attribute-mapping="google.subject=assertion.sub,attribute.repository_id=assertion.repository_id" \
-    --attribute-condition="$condition"
+    --attribute-condition="$condition" 2>&1) || {
+      if [[ "$creation" != *ALREADY_EXISTS* ]]; then echo "$creation" >&2; exit 1; fi
+    }
 fi
-test "$(gcloud iam workload-identity-pools providers describe github "${opts[@]}" --format='value(attributeCondition)')" = "$condition"
+# A successful create can precede visibility in the read API.
+for delay in 0 3 5 10 15 30 45 60 60 60; do
+  sleep "$delay"
+  if result=$(read_provider 2>&1); then
+    if jq -e '.state == "ACTIVE" and (.disabled != true)' <<<"$result" >/dev/null; then break; fi
+  elif [[ "$result" != *NOT_FOUND* ]]; then
+    echo "$result" >&2
+    exit 1
+  fi
+  echo "Waiting for the GitHub provider to become available..."
+done
+if ! jq -e --arg expected "$condition" '
+  .state == "ACTIVE" and (.disabled != true) and
+  .oidc.issuerUri == "https://token.actions.githubusercontent.com" and
+  .attributeMapping["attribute.repository_id"] == "assertion.repository_id" and
+  .attributeCondition == $expected' <<<"$result" >/dev/null; then
+  echo "Provider unavailable or configuration differs. No roles were granted." >&2
+  echo "$result" >&2
+  exit 1
+fi
+echo "GitHub provider verified. Configuring deployment permissions..."
 for role in firebasehosting.admin serviceusage.apiKeysViewer; do
   gcloud projects add-iam-policy-binding "$project" --member="serviceAccount:$account" --role="roles/$role" --condition=None --quiet >/dev/null
 done
