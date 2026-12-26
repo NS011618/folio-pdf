@@ -10,3 +10,12 @@ for (const name of fs.readdirSync(root)) {
 for (const name of files) {
   fs.copyFileSync(path.join(__dirname,name), path.join(root,name));
 }
+
+// Refresh changed scripts even if a browser cached the previous release.
+const { createHash } = require('node:crypto');
+const index = path.join(root, 'index.html');
+const html = fs.readFileSync(index, 'utf8').replace(/src="([\w.-]+\.js)"/g, (_, name) => {
+  const version = createHash('sha256').update(fs.readFileSync(path.join(root, name))).digest('hex').slice(0, 16);
+  return 'src="' + name + '?v=' + version + '"';
+});
+fs.writeFileSync(index, html);
