@@ -1,6 +1,6 @@
 # Folio PDF
 
-[Open Folio PDF](https://ns011618.github.io/folio-pdf/)
+[Open Folio PDF on Firebase](https://it0108-folio-pdf.web.app/) · [GitHub Pages mirror](https://ns011618.github.io/folio-pdf/)
 
 Folio provides 12 PDF tools that run in your browser. Your documents stay on your device.
 
