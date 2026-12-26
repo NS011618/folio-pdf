@@ -30,8 +30,11 @@ jobs:
           node --check app.js
           node prepare-hosting.cjs
           npm install --prefix "$RUNNER_TEMP/cli" firebase-tools@16.0.1 --no-audit --no-fund
-      - uses: google-github-actions/auth@v3
+      - name: Verify Google service account access
+        uses: google-github-actions/auth@v3
         with:
+          token_format: access_token
+          access_token_lifetime: 300s
           project_id: it0108
           workload_identity_provider: projects/33850117745/locations/global/workloadIdentityPools/folio-actions/providers/github
           service_account: folio-publisher@it0108.iam.gserviceaccount.com
