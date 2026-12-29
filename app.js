@@ -17,28 +17,33 @@ const tools=[
 ["Excel to PDF", "Export XLSX sheets as tables.", 2, "<!-- @license lucide-static v1.96.0 - ISC --><svg  class=\"lucide lucide-file-spreadsheet\"  xmlns=\"http://www.w3.org/2000/svg\"  width=\"24\"  height=\"24\"  viewBox=\"0 0 24 24\"  fill=\"none\"  stroke=\"currentColor\"  stroke-width=\"2\"  stroke-linecap=\"round\"  stroke-linejoin=\"round\">  <path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" />  <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" />  <path d=\"M8 13h2\" />  <path d=\"M14 13h2\" />  <path d=\"M8 17h2\" />  <path d=\"M14 17h2\" /></svg>", "13865c"],
 ["Text to PDF", "Turn a TXT file into pages.", 2, "<!-- @license lucide-static v1.96.0 - ISC --><svg  class=\"lucide lucide-type\"  xmlns=\"http://www.w3.org/2000/svg\"  width=\"24\"  height=\"24\"  viewBox=\"0 0 24 24\"  fill=\"none\"  stroke=\"currentColor\"  stroke-width=\"2\"  stroke-linecap=\"round\"  stroke-linejoin=\"round\">  <path d=\"M12 4v16\" />  <path d=\"M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2\" />  <path d=\"M9 20h6\" /></svg>", "9051da"],
 ["PDF to Text", "Extract text into a TXT file.", 2, "<!-- @license lucide-static v1.96.0 - ISC --><svg  class=\"lucide lucide-letter-text\"  xmlns=\"http://www.w3.org/2000/svg\"  width=\"24\"  height=\"24\"  viewBox=\"0 0 24 24\"  fill=\"none\"  stroke=\"currentColor\"  stroke-width=\"2\"  stroke-linecap=\"round\"  stroke-linejoin=\"round\">  <path d=\"M15 5h6\" />  <path d=\"M15 12h6\" />  <path d=\"M3 19h18\" />  <path d=\"m3 12 3.553-7.724a.5.5 0 0 1 .894 0L11 12\" />  <path d=\"M3.92 10h6.16\" /></svg>", "b86328"]]
+const extras=[["Compress Image","Reduce JPG, PNG or WebP to a smaller JPEG.",2,"078b78"],["Resize Image","Resize an image to a maximum edge in pixels.",3,"3478df"],["Image to PNG","Convert an image to PNG.",2,"9650dc"],["Image to JPG","Convert an image to JPEG.",2,"dc8318"],["Image to WebP","Convert an image to WebP.",2,"138981"],["Flatten PDF","Make interactive form fields non-editable.",3,"6746da"],["Remove PDF metadata","Clear common document information fields.",3,"e54d57"]];for(const [name,desc,category,color] of extras)tools.push([name,desc,category,tools[3][3],color]);
+formats.push(...Array.from({length:5},()=>['image/jpeg,image/png,image/webp','image','Processed locally. Animated images and metadata are not preserved.']),['.pdf','PDF','Flatten interactive form fields. Keep the original.'],['.pdf','PDF','Clears common document properties, not hidden content or all metadata.']);
+Object.assign(outputTypes,{jpg:'image/jpeg',png:'image/png',webp:'image/webp'});
 let cat=0,url
 function show(){
  $('article').replaceChildren()
- ;[0,1,2,12,13,14,3,4,15,16,11,5,6,7,10,8,9].forEach(i=>{
+ ;[0,1,2,12,13,14,3,4,15,16,11,5,6,7,10,8,9,17,18,19,20,21,22,23].forEach(i=>{
  const [name,desc,c,icon,color]=tools[i]
  if(cat&&cat!==c||!(name+' '+desc).toLowerCase().includes($('#q').value.trim().toLowerCase()))return
  let b=document.createElement('button')
  b.innerHTML='<i style="background:#'+color+'16;color:#'+color+'">'+icon+'</i><!-- @license lucide-static v1.96.0 - ISC --><svg  class="lucide lucide-arrow-up-right"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M7 7h10v10" />  <path d="M7 17 17 7" /></svg><strong>'+name+'</strong><p>'+desc+'</p>'
  b.onclick=()=>openTool(i);$('article').append(b)
  })
- if(!$('article').children.length)$('article').textContent='No matching tools. Try another search.'
+
 }
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{$('.active').className='';b.className='active';cat=i;show()})
 $('#q').oninput=show;show()
 $('#close').onclick=()=>modal.close()
 modal.onclose=()=>{if(url)URL.revokeObjectURL(url);$('#body').replaceChildren()}
-$('#help').onclick=()=>{$('h2').textContent='How it works';$('#body').innerHTML='<p>1. Pick a tool and choose files or drop them into the box.</p><p>2. Adjust the options and run the tool.</p><p>3. Download the result before closing the window.</p><hr><p>Processing uses your browser’s memory. Large files may exceed device limits. Use unencrypted PDFs and keep your originals. Editing may remove signatures, forms or bookmarks.</p>';modal.showModal()}
+$('#help').onclick=()=>{modal.querySelector('h2').textContent='How it works';$('#body').innerHTML='<p>1. Pick a tool and choose files or drop them into the box.</p><p>2. Adjust the options and run the tool.</p><p>3. Download the result before closing the window.</p><hr><p>Processing uses your browser’s memory. Large files may exceed device limits. Use unencrypted PDFs and keep your originals. Editing may remove signatures, forms or bookmarks.</p>';modal.showModal()}
 function openTool(i){
 const format=formats[i-12]
 const many=i===0||i===3, files=[]
-$('h2').textContent=tools[i][0]
+modal.querySelector('h2').textContent=tools[i][0]
 $('#body').innerHTML='<form><label class=drop><!-- @license lucide-static v1.96.0 - ISC --><svg  class="lucide lucide-upload"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M12 3v12" />  <path d="m17 8-5-5-5 5" />  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg> &nbsp; Choose '+(format?format[1]:i===3?'images':many?'PDFs':'a PDF')+'<input hidden style="display:none" type=file accept="'+(format?format[0]:i===3?'image/jpeg,image/png':'.pdf')+'" '+(many?'multiple':'')+'></label>'+(format?'<p>'+format[2]+'</p>':'')+'<div id=list></div>'+({
+17:'<label>JPEG quality<select><option value="0.8">Balanced</option><option value="0.5">Smaller file</option><option value="0.95">High quality</option></select></label>',
+18:'<label>Maximum edge (pixels)<input type=number min=1 max=4096 value=1200 required></label>',
 2:'<p>Best for scans. Converts pages to images, losing searchable text, links and forms.</p><select><option value="1.6">Balanced</option><option value="1">Smaller file</option><option value="2.2">Higher quality</option></select>',
 5:'<select><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">90° counterclockwise</option></select><p>Leave blank for all pages.</p>',
 9:'<input required maxlength=60 placeholder="Watermark text" value="DRAFT">',
@@ -83,6 +88,7 @@ function range(s,n){
  return arr
 }
 async function run(i,files,v,s,progress){
+ if(i>=17)return runExtra(i,files[0],v)
  if(i>=12)return convertOffice(i,files[0],progress)
  let out=await D.create(),zip=new JSZip(),first=files[0]
  async function copy(doc,ids,target=out){for(let p of await target.copyPages(doc,ids))target.addPage(p)}
@@ -125,4 +131,30 @@ async function run(i,files,v,s,progress){
  }
  if([1,4,11].includes(i))return [await zip.generateAsync({type:'uint8array'}),'zip']
  let data=await out.save();return [i===2&&data.length>=first.size?first:data,'pdf']
+}
+
+async function runExtra(i,file,v){
+ if(i>=22){
+  const doc=await D.load(await file.arrayBuffer(),{updateMetadata:false});
+  if(i===22)doc.getForm().flatten();
+  else{doc.setTitle('');doc.setAuthor('');doc.setSubject('');doc.setKeywords([]);doc.setCreator('');doc.setProducer('');const info=doc.getInfoDict?.();if(info){for(const key of ['CreationDate','ModDate'])info.delete(PDFLib.PDFName.of(key));}}
+  return [await doc.save(),'pdf'];
+ }
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Choose a JPG, PNG or WebP image.');
+ if(file.size>30*1024*1024)throw Error('Choose an image under 30 MB.');
+ const image=await createImageBitmap(file);
+ const c=document.createElement('canvas');
+ try{
+ const max=i===18?Number(v):4096;
+ if(!Number.isInteger(max)||max<1||max>4096)throw Error('Enter a maximum edge from 1 to 4096.');
+ if(i!==18&&Math.max(image.width,image.height)>4096)throw Error('Resize the image to 4096 pixels or less first.');
+ const scale=Math.min(1,max/Math.max(image.width,image.height));
+ c.width=Math.max(1,Math.round(image.width*scale));c.height=Math.max(1,Math.round(image.height*scale));
+ const ext=i===19||i===18?'png':i===21?'webp':'jpg',mime=outputTypes[ext],ctx=c.getContext('2d');
+ if(ext==='jpg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);}
+ ctx.drawImage(image,0,0,c.width,c.height);
+ const blob=await new Promise(resolve=>c.toBlob(resolve,mime,i===17?Number(v):0.9));
+ if(!blob||blob.type!==mime)throw Error('This browser does not support the selected output format.');
+ return [blob,ext];
+ }finally{image.close();c.width=0;c.height=0;}
 }
